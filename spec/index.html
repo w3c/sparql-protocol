@@ -1199,7 +1199,7 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
       protocol services may effectively act as proxies for third-party clients. Such services MAY place restrictions on the resources that they retrieve or on the rate at which
       external resources can be retrieved. SPARQL protocol services MAY log client requests in such a way as to facilitate tracing them with regard to third-party origin servers or
       services.</p>
-      <p>SPARQL protocol services MAY choose to detect these and other costly, or otherwise unsafe, queries, impose time or memory limits on queries, or impose other restrictions
+      <p>SPARQL protocol services MAY choose to detect these and other costly, or otherwise unsafe, queries, impose time or memory limits on queries and their execution, or impose other restrictions
       to reduce the service's (and other services') vulnerability to denial-of-service attacks. They also MAY <a href="#query-failure" class="sectionRef">refuse to process such query
       requests</a>.</p>
       <p>SPARQL protocol services may remove, insert, and change underlying data via the update operation. To protect against malicious or destructive updates, implementations may choose not to

@@ -1191,7 +1191,7 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
       <h2>Security Considerations</h2> 
       <p>There are at least two possible sources of denial-of-service attacks against SPARQL protocol services. First, under-constrained queries can result in very large numbers of (intermediary) results, which
       may require large expenditures of computing resources to process, assemble, or return. Another possible source are queries containing very complex — either because of resource size, the
-      number of resources to be retrieved, or a combination of size and number — RDF Dataset descriptions, which the service may be unable to assemble without significant expenditure of resources,
+      number of resources to be retrieved, or a combination of size and number — RDF Dataset descriptions (e.g. using `FROM`, `FROM NAMED`, or their protocol equivalents), which the service may be unable to assemble without significant expenditure of resources,
       including bandwidth, CPU, or secondary storage. In some cases such expenditures may effectively constitute a denial-of-service attack. A SPARQL protocol service MAY place
       restrictions on the resources that it retrieves or on the rate at which external resources are retrieved. There may be other sources of denial-of-service attacks against SPARQL query
       processing services.</p>

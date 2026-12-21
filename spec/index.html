@@ -1201,7 +1201,7 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
       services.</p>
       <p>SPARQL protocol services MAY choose to detect these and other costly, or otherwise unsafe, queries, impose time or memory limits on queries and their execution, or impose other restrictions
       to reduce the service's (and other services') vulnerability to denial-of-service attacks. They also MAY <a href="#query-failure" class="sectionRef">refuse to process such query
-      requests</a>.</p>
+      requests</a> (for example, using HTTP 429 responses with a `Retry-After` header, as described in [[[RFC6585]]] Section 4).</p>
       <p>SPARQL protocol services may remove, insert, and change underlying data via the update operation. To protect against malicious or destructive updates, implementations may choose not to
       implement the update operation. Alternatively, implementations may choose to use HTTP authentication mechanisms or other implementation-defined mechanisms to prevent unauthorized invocations
       of the update operation.</p>

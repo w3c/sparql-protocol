@@ -1121,32 +1121,6 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
         </section>
       </section>
     </section>
-    <section id="policy">
-      <h2>Policy Considerations</h2>
-      <section id="policy-security">
-        <h3>Security</h3>
-        <p>There are at least two possible sources of denial-of-service attacks against SPARQL protocol services. First, under-constrained queries can result in very large numbers of results, which
-        may require large expenditures of computing resources to process, assemble, or return. Another possible source are queries containing very complex — either because of resource size, the
-        number of resources to be retrieved, or a combination of size and number — RDF Dataset descriptions, which the service may be unable to assemble without significant expenditure of resources,
-        including bandwidth, CPU, or secondary storage. In some cases such expenditures may effectively constitute a denial-of-service attack. A SPARQL protocol service MAY place
-        restrictions on the resources that it retrieves or on the rate at which external resources are retrieved. There may be other sources of denial-of-service attacks against SPARQL query
-        processing services.</p>
-        <p>Since a SPARQL protocol service may make HTTP requests of other origin servers on behalf of its clients, it may be used as a vector of attacks against other sites or services. Thus, SPARQL
-        protocol services may effectively act as proxies for third-party clients. Such services MAY place restrictions on the resources that they retrieve or on the rate at which
-        external resources can be retrieved. SPARQL protocol services MAY log client requests in such a way as to facilitate tracing them with regard to third-party origin servers or
-        services.</p>
-        <p>SPARQL protocol services MAY choose to detect these and other costly, or otherwise unsafe, queries, impose time or memory limits on queries, or impose other restrictions
-        to reduce the service's (and other service's) vulnerability to denial-of-service attacks. They also MAY <a href="#query-failure" class="sectionRef">refuse to process such query
-        requests</a>.</p>
-        <p>SPARQL protocol services may remove, insert, and change underlying data via the update operation. To protect against malicious or destructive updates, implementations may choose not to
-        implement the update operation. Alternatively, implementations may choose to use HTTP authentication mechanisms or other implementation-defined mechanisms to prevent unauthorized invocations
-        of the update operation.</p>
-        <p>Different IRIs may have the same appearance. Characters in different scripts may look similar (a Cyrillic "о" may appear similar to a Latin "o"). A character followed by combining
-        characters may have the same visual representation as another character (LATIN SMALL LETTER E followed by COMBINING ACUTE ACCENT has the same visual representation as LATIN SMALL LETTER E
-        WITH ACUTE). Users of SPARQL must take care to construct queries with IRIs that match the IRIs in the data. Further information about matching of similar characters can be found in [[[UTR36]]] 
-        and [[[RFC3987]]] Section 8.</p>
-      </section>
-    </section>
     <section id="conformance">
       <h2>Conformance</h2>
       <p>The status of the parts of SPARQL 1.2 Protocol (this document) is as follows:</p>
@@ -1154,12 +1128,11 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
         <li>Section 1 Introduction: <strong>normative</strong></li>
         <li>Section 2 SPARQL Protocol Operations: <strong>normative</strong></li>
         <li>Section 3: Example SPARQL Protocol Requests: <strong>informative</strong></li>
-        <li>Section 4: Policy Considerations: <strong>normative</strong></li>
-        <li>Section 5: Conformance: <strong>normative</strong></li>
+        <li>Section 4: Conformance: <strong>normative</strong></li>
         <li>Section A: Changes Since Previous Recommendation: <strong>informative</strong></li>
         <li>Section B: Changes between SPARQL 1.0 Protocol and SPARQL 1.1 Protocol: <strong>informative</strong></li>
-        <li>Section C: Privacy Considerations: <strong>informative</strong></li>
-        <li>Section D: Security Considerations: <strong>informative</strong></li>
+        <li>Section C: Privacy Considerations: <strong>normative</strong></li>
+        <li>Section D: Security Considerations: <strong>normative</strong></li>
         <li>Section E: Internationalization Considerations: <strong>informative</strong></li>
         <li>Section F: Index: <strong>informative</strong></li>
         <li>Section G.1: Normative References: <strong>normative</strong></li>
@@ -1169,7 +1142,7 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
       <ol>
         <li>MUST implement either the <code>query</code> operation or the <code>update</code> operation in the way described in this document ("SPARQL 1.2 Protocol");</li>
         <li>MAY implement both the <code>query</code> and <code>update</code> operations;</li>
-        <li>MUST be consistent with the normative constraints (indicated by <a data-cite="rfc2119#">RFC2119</a> keywords [[RFC2119]]) described in <a href="#policy" class="sectionRef"></a>.</li>
+        <li>MUST be consistent with the normative constraints (indicated by <a data-cite="rfc2119#">RFC2119</a> keywords [[RFC2119]]) described in <a href="#privacy" class="sectionRef"></a> and <a href="#security" class="sectionRef"></a>.</li>
       </ol>
     </section>
     <section id="changes-1-1" class="appendix informative">
@@ -1184,6 +1157,10 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
         <li>Change normative language regarding what media types must be returned for a query request</li>
         <li>Made use and styling of normative language more consistent</li>
         <li>Added description of the use of the HTTP QUERY method</li>
+        <li>Added privacy considerations regarding graph-based authorization and the protocol-specified RDF Dataset</li>
+        <li>Added security considerations regarding HTTP authentication credentials and federated query evaluation</li>
+        <li>Separated internationalization considerations from the security considerations</li>
+        <li>Moved the security considerations into dedicated appendix</li>
       </ul>
     </section>
     <section id="changes-1-0" class="appendix informative">
@@ -1200,19 +1177,45 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
     </section>
     
 <!-- BODY -->
-    <section id="privacy">
+    <section id="privacy" class="appendix">
       <h2>Privacy Considerations</h2>
-      <p>TODO</p>
+      <p>The SPARQL Protocol allows a client to <a href="#dataset" class="sectionRef">specify the RDF Dataset</a> for a query (or <a href="#update-dataset" class="sectionRef">update</a>, respectively), and requires that a dataset given in the protocol request override any
+      dataset specified in the query (update) string itself. This behavior needs careful handling by implementations. In particular, systems that implement authorization schemes based on graphs — for
+      example, by restricting which graphs a given client may read — need to ensure that those checks are applied to the RDF Dataset given in the protocol request, and not to the dataset
+      described by the `FROM` and `FROM NAMED` keywords (`USING`, `USING NAMED`, and/or `WITH` keywords) of the query (update) string. Failing to respect the protocol-defined dataset may disclose data that the service's authorization
+      scheme was intended to protect. A service that does not allow protocol clients to specify the RDF Dataset MAY instead reject such requests, as described in <a href="#dataset" class=
+      "sectionRef"></a>.</p>
     </section>
 
-    <section id="security">
-      <h2>Security Considerations</h2>
-      <p>TODO</p>
+    <section id="security" class="appendix"><span id="policy-security"><!-- preserve anchor --></span>
+      <h2>Security Considerations</h2> 
+      <p>There are at least two possible sources of denial-of-service attacks against SPARQL protocol services. First, under-constrained queries can result in very large numbers of (intermediary) results, which
+      may require large expenditures of computing resources to process, assemble, or return. Another possible source are queries containing very complex — either because of resource size, the
+      number of resources to be retrieved, or a combination of size and number — RDF Dataset descriptions (e.g. using `FROM`, `FROM NAMED`, or their protocol equivalents), which the service may be unable to assemble without significant expenditure of resources,
+      including bandwidth, CPU, or secondary storage. In some cases such expenditures may effectively constitute a denial-of-service attack. A SPARQL protocol service MAY place
+      restrictions on the resources that it retrieves or on the rate at which external resources are retrieved. There may be other sources of denial-of-service attacks against SPARQL query
+      processing services.</p>
+      <p>Since a SPARQL protocol service may make HTTP requests of other origin servers on behalf of its clients, it may be used as a vector of attacks against other sites or services. Thus, SPARQL
+      protocol services may effectively act as proxies for third-party clients. Such services MAY place restrictions on the resources that they retrieve or on the rate at which
+      external resources can be retrieved. SPARQL protocol services MAY log client requests in such a way as to facilitate tracing them with regard to third-party origin servers or
+      services.</p>
+      <p>SPARQL protocol services MAY choose to detect these and other costly, or otherwise unsafe, queries, impose time or memory limits on queries and their execution, or impose other restrictions
+      to reduce the service's (and other services') vulnerability to denial-of-service attacks. They also MAY <a href="#query-failure" class="sectionRef">refuse to process such query
+      requests</a> (for example, using HTTP 429 responses with a `Retry-After` header, as described in [[[RFC6585]]] Section 4).</p>
+      <p>SPARQL protocol services may remove, insert, and change underlying data via the update operation. To protect against malicious or destructive updates, implementations may choose not to
+      implement the update operation. Alternatively, implementations may choose to use HTTP authentication mechanisms or other implementation-defined mechanisms to prevent unauthorized invocations
+      of the update operation.</p>
+      <p>Where a service makes HTTP requests of other origin servers on behalf of its clients, the service itself acts as a client of other services which may in turn require
+      authentication. Different systems may require different approaches to interacting with other servers that also require authentication, and care must be taken in handling HTTP
+      authentication credentials to avoid their unintended exposure to untrusted systems.</p>
     </section>
 
-    <section id="internationalization">
+    <section id="internationalization" class="appendix informative">
       <h2>Internationalization Considerations</h2>
-      <p>TODO</p>                
+      <p>Different IRIs may have the same appearance. Characters in different scripts may look similar (a Cyrillic "о" may appear similar to a Latin "o"). A character followed by combining
+      characters may have the same visual representation as another character (LATIN SMALL LETTER E followed by COMBINING ACUTE ACCENT has the same visual representation as LATIN SMALL LETTER E
+      WITH ACUTE). Users of SPARQL must take care to construct queries with IRIs that match the IRIs in the data. Further information about matching of similar characters can be found in [[[UTR36]]]
+      and [[[RFC3987]]] Section 8.</p>
     </section>
 
     <section id="index"></section>

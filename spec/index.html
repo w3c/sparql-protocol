@@ -1179,12 +1179,14 @@ WHERE { GRAPH ?g { ?person ?property ?value ; foaf:givenName 'Fred' } }</pre>
 <!-- BODY -->
     <section id="privacy" class="appendix">
       <h2>Privacy Considerations</h2>
-      <p>The SPARQL Protocol allows a client to <a href="#dataset" class="sectionRef">specify the RDF Dataset</a> for a query (or <a href="#update-dataset" class="sectionRef">update</a>, respectively), and requires that a dataset given in the protocol request override any
-      dataset specified in the query (update) string itself. This behavior needs careful handling by implementations. In particular, systems that implement authorization schemes based on graphs — for
-      example, by restricting which graphs a given client may read — need to ensure that those checks are applied to the RDF Dataset given in the protocol request, and not to the dataset
-      described by the `FROM` and `FROM NAMED` keywords (`USING`, `USING NAMED`, and/or `WITH` keywords) of the query (update) string. Failing to respect the protocol-defined dataset may disclose data that the service's authorization
-      scheme was intended to protect. A service that does not allow protocol clients to specify the RDF Dataset MAY instead reject such requests, as described in <a href="#dataset" class=
-      "sectionRef"></a>.</p>
+      <p>For a <a href="#dataset" class="sectionRef">query</a>, a dataset specified in the protocol request takes precedence over any dataset
+      specified with `FROM` or `FROM NAMED` in the query string. For an <a href="#update-dataset" class="sectionRef">update</a>, the service must return
+      a 4XX HTTP response if the request combines `using-graph-uri` or `using-named-graph-uri` parameters with an operation that uses
+      `USING`, `USING NAMED`, or `WITH`.</p>
+      <p>Systems that restrict which graphs a client may read need to apply those checks to the RDF Dataset used for the operation.
+      Failing to account for a dataset specified in the protocol request may disclose data that the service's authorization scheme was intended to protect.
+      A service that does not allow protocol clients to specify the RDF Dataset MAY reject such queries, as described in
+      <a href="#dataset" class="sectionRef"></a>.</p>
     </section>
 
     <section id="security" class="appendix"><span id="policy-security"><!-- preserve anchor --></span>

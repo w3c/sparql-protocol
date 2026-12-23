@@ -1012,7 +1012,7 @@ Content-Type: application/sparql-results+xml
 PREFIX foaf: &lt;http://xmlns.com/foaf/0.1/&gt;
 PREFIX ex: &lt;http://example.org/&gt;
 SELECT ?statement ?person
-WHERE { ?statement ex:statedBy ?person . FILTER (isTRIPLE(?statement)) }</pre>
+WHERE { ?person ex:stated ?statement . FILTER (isTRIPLE(?statement)) }</pre>
           <p>While the query announces its version syntactically, the SPARQL client decides to send the direct POST request using the <code>version=1.2</code> media-type, which is allowed but not required if the version is already announced syntactically. This is illustrated in this HTTP trace:</p>
           <pre class="http">POST /sparql HTTP/1.1
 Host: www.example

@@ -1089,7 +1089,7 @@ Content-Length: 130
 update=DELETE%20DATA%20%7B%20%3Ca%3E%20%3Cp%3E%20%3Cold%3E%20%7D%20%3B%0AINSERT%20DATA%20%7B%20%3Ca%3E%20%3Cp%3E%20%3Cnew%3E%20%7D</pre>
         </section>
         <section id="update-urlencoded-multi-dataset">
-          <h4>Multi-operation UPDATE specifying dataset and using URL-encoded parameters</h4>
+          <h4>UPDATE with two named graphs using URL-encoded parameters</h4>
           <p>When POSTing an update request with URL-encoded parameters, the dataset parameters <code>using-graph-uri</code> and <code>using-named-graph-uri</code> are specified in the POST body with
           the serialized request. The serialisation of an example request sent to <code>http://localhost:8888/test</code> for the query</p>
           <pre class="sparql">PREFIX foaf: &lt;http://xmlns.com/foaf/0.1/&gt;
@@ -1106,7 +1106,7 @@ using-named-graph-uri=http%3A%2F%2Flocalhost%3A8888%2Falice%2Ffoaf.rdf&amp;using
 </pre>
         </section>
         <section id="update-direct-multi-dataset">
-          <h4>Multi-operation UPDATE specifying dataset and using POST directly</h4>
+          <h4>UPDATE with two named graphs using POST directly</h4>
           <p>The serialisation of an example request sent to <code>http://localhost:8888/test</code> and specifying a dataset with the named graphs <code>http://localhost:8888/alice/foaf.rdf</code>
           and <code>http://localhost:8888/eve/foaf.rdf</code> is shown below.</p>
           <pre class="http">POST /test?using-named-graph-uri=http%3A%2F%2Flocalhost%3A8888%2Falice%2Ffoaf.rdf&amp;using-named-graph-uri=http%3A%2F%2Flocalhost%3A8888%2Feve%2Ffoaf.rdf HTTP/1.1
